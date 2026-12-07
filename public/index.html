@@ -1,0 +1,293 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Token Tide</title>
+  <meta name="description" content="Claude Code token usage, today, this week and per project.">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <!-- Line icons -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></symbol>
+      <symbol id="i-wave" viewBox="0 0 24 24"><path d="M2 9c2.5-2 4.5-2 7 0s4.5 2 7 0 4.5-2 6 -1M2 15c2.5-2 4.5-2 7 0s4.5 2 7 0 4.5-2 6-1"/></symbol>
+      <symbol id="i-shell" viewBox="0 0 24 24"><path d="M12 20c-4.5 0-8-3-8.5-7.5C3 8 7 4 12 4s9 4 8.5 8.5C20 17 16.5 20 12 20z"/><path d="M12 20V6M12 20l-4.5-12.5M12 20l4.5-12.5M12 20L5 11M12 20l7-9"/></symbol>
+      <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14.3-4.6L4 8M4 4v4h4M4 13a8 8 0 0 0 14.3 4.6L20 16M20 20v-4h-4"/></symbol>
+      <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7"/></symbol>
+      <symbol id="i-cloud" viewBox="0 0 24 24"><path d="M7 18h10.5a4 4 0 0 0 .4-8 6 6 0 0 0-11.4-1.3A4.7 4.7 0 0 0 7 18z"/><path d="M12 15.5V11M9.8 13l2.2-2.2 2.2 2.2"/></symbol>
+      <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+      <symbol id="i-gauge" viewBox="0 0 24 24"><path d="M4.5 17a8.5 8.5 0 1 1 15 0"/><path d="M12 13.5l4-4.5"/><circle cx="12" cy="14" r="1.3"/></symbol>
+      <symbol id="i-dots" viewBox="0 0 24 24"><path d="M4 4v16h16"/><circle cx="9" cy="14" r="1.4"/><circle cx="13" cy="10" r="1.4"/><circle cx="17" cy="7" r="1.4"/><circle cx="15" cy="14" r="1.4"/></symbol>
+      <symbol id="i-trend" viewBox="0 0 24 24"><path d="M3.5 17l5.5-5.5 4 4 7.5-7.5"/><path d="M15 8h5.5v5.5"/></symbol>
+      <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3.5 7.5a2 2 0 0 1 2-2h4l2 2.2h7a2 2 0 0 1 2 2v7.8a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/></symbol>
+      <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></symbol>
+    </defs>
+  </svg>
+
+  <header class="hero" id="hero" data-phase="midday">
+    <svg class="scene" viewBox="0 0 1440 220" preserveAspectRatio="xMidYMax slice" aria-hidden="true" focusable="false">
+      <defs>
+        <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" class="sky-top"/>
+          <stop offset="1" class="sky-bottom"/>
+        </linearGradient>
+        <radialGradient id="sunGlow">
+          <stop offset="0" class="glow-in"/>
+          <stop offset="1" class="glow-out"/>
+        </radialGradient>
+        <filter id="grain" x="0" y="0" width="100%" height="100%">
+          <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" stitchTiles="stitch"/>
+          <feColorMatrix type="saturate" values="0"/>
+        </filter>
+      </defs>
+      <rect width="1440" height="220" fill="url(#skyGrad)"/>
+      <g class="stars">
+        <circle cx="160" cy="34" r="1.3"/><circle cx="420" cy="22" r="1"/><circle cx="610" cy="60" r="1.2"/>
+        <circle cx="780" cy="28" r="1"/><circle cx="940" cy="70" r="1.4"/><circle cx="1240" cy="40" r="1"/><circle cx="1350" cy="84" r="1.2"/>
+      </g>
+      <g id="sun" transform="translate(1080 70)">
+        <circle r="78" fill="url(#sunGlow)"/>
+        <circle class="sun-disc" r="30"/>
+        <circle class="moon-shadow" r="27" cx="12" cy="-7"/>
+      </g>
+      <g class="clouds">
+        <g class="cloud c1"><ellipse cx="300" cy="58" rx="54" ry="15"/><ellipse cx="330" cy="47" rx="30" ry="16"/><ellipse cx="275" cy="52" rx="24" ry="12"/></g>
+        <g class="cloud c2"><ellipse cx="760" cy="40" rx="44" ry="11"/><ellipse cx="782" cy="32" rx="24" ry="12"/></g>
+        <g class="cloud c3"><ellipse cx="1290" cy="112" rx="50" ry="12"/><ellipse cx="1312" cy="102" rx="26" ry="13"/></g>
+      </g>
+      <g class="sea">
+        <path class="wave w1" id="wave1"/>
+        <path class="wave w2" id="wave2"/>
+        <path class="wave w3" id="wave3"/>
+      </g>
+      <path class="sand" d="M0 204 C 300 194, 620 200, 900 197 S 1300 192, 1440 198 L1440 220 L0 220 Z"/>
+      <g class="palm" transform="translate(1210 200)">
+        <path class="trunk" d="M0 0 C 6 -30, 4 -62, 18 -96 L 24 -95 C 12 -62, 14 -30, 8 0 Z"/>
+        <path d="M21 -96 C 0 -112, -26 -110, -44 -92 C -22 -100, -4 -98, 21 -96 Z"/>
+        <path d="M21 -96 C 8 -120, -12 -128, -30 -124 C -8 -118, 6 -110, 21 -96 Z"/>
+        <path d="M21 -96 C 36 -120, 58 -124, 76 -114 C 56 -114, 40 -108, 21 -96 Z"/>
+        <path d="M21 -96 C 44 -104, 68 -96, 82 -76 C 62 -90, 44 -94, 21 -96 Z"/>
+        <path d="M21 -96 C 26 -122, 20 -136, 10 -142 C 22 -128, 22 -114, 21 -96 Z"/>
+      </g>
+      <rect class="grain" width="1440" height="220" filter="url(#grain)"/>
+    </svg>
+    <div class="hero-text">
+      <p class="stamp" id="stamp"></p>
+      <h1 id="headline" aria-live="polite"><strong>—</strong> tokens</h1>
+      <p class="subline" id="subline">Reading your logs…</p>
+    </div>
+  </header>
+
+  <nav class="filters" id="filters" aria-label="Filters">
+    <div class="filter-group" role="group" aria-label="Date range" id="rangeGroup">
+      <button type="button" class="chip" data-range="today">Today</button>
+      <button type="button" class="chip" data-range="yesterday">Yesterday</button>
+      <button type="button" class="chip" data-range="7d">7 days</button>
+      <button type="button" class="chip" data-range="30d">30 days</button>
+      <button type="button" class="chip" data-range="month">This month</button>
+      <button type="button" class="chip" data-range="all">All</button>
+      <button type="button" class="chip" data-range="custom"><svg class="ico"><use href="#i-calendar"/></svg>Custom</button>
+    </div>
+    <div class="filter-group custom-dates" id="customDates" hidden>
+      <label>From <input type="date" id="fromDate"></label>
+      <label>To <input type="date" id="toDate"></label>
+    </div>
+    <div class="filter-group selects">
+      <label class="select-pill"><span class="sr-only">Project</span><select id="projectSelect" aria-label="Project"></select></label>
+      <label class="select-pill"><span class="sr-only">Model</span><select id="modelSelect" aria-label="Model"></select></label>
+      <div class="segmented" role="group" aria-label="Source" id="sourceGroup">
+        <button type="button" data-source="all">All</button>
+        <button type="button" data-source="local">This computer</button>
+        <button type="button" data-source="cloud">Cloud</button>
+      </div>
+    </div>
+    <div class="filter-group types" role="group" aria-label="Token types" id="typeGroup"></div>
+    <div class="filter-group actions">
+      <button type="button" class="icon-btn" id="refreshBtn" title="Refresh now"><svg class="ico"><use href="#i-refresh"/></svg><span>Refresh</span></button>
+      <label class="icon-btn" title="Add cloud logs (.jsonl)"><svg class="ico"><use href="#i-cloud"/></svg><span>Add cloud logs</span><input type="file" id="cloudInput" accept=".jsonl" multiple class="sr-only"></label>
+      <button type="button" class="icon-btn" id="settingsBtn" title="Settings"><svg class="ico"><use href="#i-gear"/></svg><span>Settings</span></button>
+    </div>
+  </nav>
+
+  <main id="main">
+    <div id="banners"></div>
+
+    <section class="tiles" id="tiles" aria-label="Totals"></section>
+
+    <section class="card" aria-labelledby="chartTitle">
+      <div class="card-head">
+        <h2 id="chartTitle"><svg class="ico"><use href="#i-wave"/></svg><span>Tokens by day</span></h2>
+        <div class="legend" id="legend"></div>
+        <button type="button" class="link-btn" id="tableToggle" aria-pressed="false">Show as table</button>
+      </div>
+      <div class="chart" id="chart"></div>
+      <div class="table-wrap" id="chartTable" hidden></div>
+    </section>
+
+    <div class="two-col">
+      <section class="card" aria-labelledby="calTitle">
+        <div class="card-head">
+          <h2 id="calTitle"><svg class="ico"><use href="#i-calendar"/></svg><span>Tide calendar</span></h2>
+          <div class="cal-legend" id="calLegend"></div>
+        </div>
+        <div id="calendar" class="calendar"></div>
+      </section>
+      <section class="card" aria-labelledby="modelTitle">
+        <div class="card-head"><h2 id="modelTitle"><svg class="ico"><use href="#i-sun"/></svg><span>Models</span></h2></div>
+        <div id="models" class="bars-list"></div>
+      </section>
+    </div>
+
+    <section class="card" aria-labelledby="effTitle">
+      <div class="card-head">
+        <h2 id="effTitle"><svg class="ico"><use href="#i-gauge"/></svg><span>Efficiency</span></h2>
+        <p class="hint" id="effHint"></p>
+      </div>
+      <div class="kpis" id="kpis"></div>
+      <h3 class="sub-h">Context per response, by day</h3>
+      <p class="hint small">Rising means sessions carry more history into each reply. <code>/compact</code> or <code>/clear</code> brings it down.</p>
+      <div class="chart small" id="ctxChart"></div>
+    </section>
+
+    <section class="card" aria-labelledby="distTitle">
+      <div class="card-head">
+        <h2 id="distTitle"><svg class="ico"><use href="#i-dots"/></svg><span>Distribution</span></h2>
+        <p class="hint" id="distHint"></p>
+      </div>
+      <div class="kpis four" id="distStats"></div>
+      <div class="two-col even">
+        <div>
+          <h3 class="sub-h">Concentration</h3>
+          <p class="hint small">Share of tokens used by the largest sessions. The further the curve bows above the dashed line, the more a few sessions dominate.</p>
+          <div class="chart small" id="paretoChart"></div>
+        </div>
+        <div>
+          <h3 class="sub-h">Session size vs. length</h3>
+          <p class="hint small">One dot per session, log scales. Length runs from first to last reply, so it includes breaks.</p>
+          <div class="chart small" id="scatterChart"></div>
+        </div>
+      </div>
+      <div class="two-col even">
+        <div><h3 class="sub-h">Sessions per project</h3><div class="table-wrap" id="projDist"></div></div>
+        <div>
+          <h3 class="sub-h">Spike days</h3>
+          <p class="hint small">Days far above your typical active day in the 4 weeks before. Select one to view it.</p>
+          <div id="spikeList"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card" aria-labelledby="trendTitle">
+      <div class="card-head">
+        <h2 id="trendTitle"><svg class="ico"><use href="#i-trend"/></svg><span>Trends</span></h2>
+        <p class="hint" id="trendHint"></p>
+      </div>
+      <div class="sub-head">
+        <h3 class="sub-h">Model mix</h3>
+        <div class="legend" id="mixLegend"></div>
+        <button type="button" class="link-btn" id="mixToggle" aria-pressed="false">Show as table</button>
+      </div>
+      <div class="chart small" id="mixChart"></div>
+      <div class="table-wrap" id="mixTable" hidden></div>
+      <div class="two-col even">
+        <div><h3 class="sub-h">Subagents</h3><div id="subStat"></div></div>
+        <div>
+          <h3 class="sub-h">Project movers</h3>
+          <p class="hint small" id="moverHint"></p>
+          <div class="table-wrap" id="movers"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card" aria-labelledby="projTitle">
+      <div class="card-head">
+        <h2 id="projTitle"><svg class="ico"><use href="#i-shell"/></svg><span>Projects</span></h2>
+        <p class="hint" id="projHint"></p>
+      </div>
+      <div id="projects" class="projects"></div>
+    </section>
+
+    <section class="card" aria-labelledby="sessTitle">
+      <div class="card-head">
+        <h2 id="sessTitle"><svg class="ico"><use href="#i-wave"/></svg><span>Sessions</span></h2>
+        <p class="hint">Tag a session as Cloud if you opened it with <code>claude --teleport</code>.</p>
+      </div>
+      <div id="sessions" class="table-wrap"></div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <p>Runs only on this computer. Reads token counts from your Claude Code logs, never message text. Data lives in <code id="dataDir">~/.token-tide</code>.</p>
+    <p>Token Tide is an independent project, not affiliated with or endorsed by Anthropic. Claude and Claude Code are trademarks of Anthropic.</p>
+  </footer>
+
+  <div class="postcard" id="tooltip" role="tooltip" hidden></div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <dialog id="projectDialog" class="sheet" aria-labelledby="pdTitle">
+    <div class="sheet-head">
+      <div>
+        <h2 id="pdTitle"></h2>
+        <p class="hint" id="pdSub"></p>
+      </div>
+      <button type="button" class="icon-btn only" data-close aria-label="Close"><svg class="ico"><use href="#i-close"/></svg></button>
+    </div>
+    <div class="pd-stats" id="pdStats"></div>
+    <h3>Daily tokens</h3>
+    <div class="chart small" id="pdChart"></div>
+    <div class="pd-cols">
+      <div><h3>Models</h3><div id="pdModels" class="bars-list"></div></div>
+      <div><h3>Sessions</h3><div id="pdSessions" class="table-wrap"></div></div>
+    </div>
+  </dialog>
+
+  <dialog id="settingsDialog" class="sheet narrow" aria-labelledby="setTitle">
+    <form method="dialog" id="settingsForm">
+      <div class="sheet-head">
+        <h2 id="setTitle">Settings</h2>
+        <button type="button" class="icon-btn only" data-close aria-label="Close"><svg class="ico"><use href="#i-close"/></svg></button>
+      </div>
+      <h3>Project folders</h3>
+      <p class="hint">Add the folders you work in. <b>Contains projects</b>: each folder inside it is a project, for example <code>~/Projects</code>. <b>Is one project</b>: the folder itself is a project, wherever it lives. Work in any other folder is grouped under Other folders.</p>
+      <div id="rootList" class="root-list"></div>
+      <div class="row-btns">
+        <button type="button" class="chip" id="addRoot"><svg class="ico"><use href="#i-folder"/></svg>Add folder</button>
+        <button type="button" class="chip" id="resetRoots">Use default</button>
+      </div>
+      <p class="hint" id="defaultRootsHint"></p>
+      <div class="row-btns end">
+        <button type="button" class="chip" data-close>Cancel</button>
+        <button type="submit" class="chip primary" id="saveSettings">Save</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="pickerDialog" class="sheet narrow" aria-labelledby="pickTitle">
+    <div class="sheet-head">
+      <h2 id="pickTitle">Choose a folder</h2>
+      <button type="button" class="icon-btn only" data-close aria-label="Close"><svg class="ico"><use href="#i-close"/></svg></button>
+    </div>
+    <form id="pickForm" class="pick-path">
+      <input type="text" id="pickPath" aria-label="Folder path" spellcheck="false" autocomplete="off">
+      <button type="submit" class="chip">Go</button>
+    </form>
+    <div class="chips" id="pickShortcuts"></div>
+    <div id="pickRecent"></div>
+    <div class="pick-list" id="pickList"></div>
+    <p class="hint small" id="pickInfo" aria-live="polite"></p>
+    <fieldset class="pick-mode">
+      <legend>This folder…</legend>
+      <label><input type="radio" name="pickMode" value="parent"><span>Contains my projects<small>Each folder inside it is a project</small></span></label>
+      <label><input type="radio" name="pickMode" value="project"><span>Is one project<small>All work inside it counts as this project</small></span></label>
+    </fieldset>
+    <div class="row-btns end">
+      <button type="button" class="chip" data-close>Cancel</button>
+      <button type="button" class="chip primary" id="pickChoose">Choose this folder</button>
+    </div>
+  </dialog>
+</body>
+</html>

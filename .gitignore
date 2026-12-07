@@ -1,0 +1,18 @@
+# Dependencies and tooling
+node_modules/
+npm-debug.log*
+coverage/
+
+# OS and editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Local data and secrets (Token Tide keeps its data in ~/.token-tide, never here)
+.token-tide/
+*.jsonl
+!test/fixtures/**/*.jsonl
+.env
+.env.*
+.claude/settings.local.json

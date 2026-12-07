@@ -1,0 +1,1 @@
+{"type":"assistant","isSidechain":true,"sessionId":"sess-a","cwd":"/Users/me/Documents/shop-app","timestamp":"2026-01-15T10:05:00.000Z","uuid":"s1","requestId":"req_9","message":{"id":"msg_9","model":"claude-haiku-5-5","usage":{"input_tokens":100,"output_tokens":50,"cache_creation_input_tokens":0,"cache_read_input_tokens":0}}}

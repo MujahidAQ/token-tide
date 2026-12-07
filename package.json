@@ -1,0 +1,22 @@
+{
+  "name": "token-tide",
+  "version": "1.0.0",
+  "description": "A calm local dashboard for your Claude Code token usage.",
+  "private": true,
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "demo": "node server.js --demo",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/MujahidAQ/token-tide.git"
+  },
+  "homepage": "https://github.com/MujahidAQ/token-tide#readme",
+  "bugs": "https://github.com/MujahidAQ/token-tide/issues"
+}
