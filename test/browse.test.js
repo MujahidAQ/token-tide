@@ -36,6 +36,11 @@ test('settings: roots accept old strings and new {path, mode} entries', () => {
   assert.equal(cleanSettings({ roots: [] }).roots, null);
 });
 
+test('settings: Claude folders are trimmed strings without duplicates', () => {
+  assert.deepEqual(cleanSettings({ claudeDirs: [' ~/.claude-a ', '~/.claude-a', '', 5, '/b'] }).claudeDirs, ['~/.claude-a', '/b']);
+  assert.deepEqual(cleanSettings({}).claudeDirs, []);
+});
+
 test('browse explains a folder it has no permission to read', { skip: process.platform === 'win32' || process.getuid?.() === 0 }, async () => {
   const home = fs.mkdtempSync(path.join(os.tmpdir(), 'tt-browse-'));
   const locked = path.join(home, 'locked');

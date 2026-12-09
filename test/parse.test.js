@@ -78,3 +78,45 @@ test('log roots include CLAUDE_CONFIG_DIR', () => {
   assert.ok(roots.includes(path.resolve('/home/me/.config/claude/projects')));
   assert.ok(roots.includes(path.resolve('/cfg/projects')));
 });
+
+test('log roots expand ~ and accept a projects folder directly', () => {
+  const list = ['~/.claude-company', '/other/claude', '/direct/projects', ''].join(path.delimiter);
+  const roots = logRoots({ CLAUDE_CONFIG_DIR: list }, '/home/me');
+  assert.ok(roots.includes(path.resolve('/home/me/.claude/projects')), 'defaults are kept');
+  assert.ok(roots.includes(path.resolve('/home/me/.claude-company/projects')), '~ is expanded');
+  assert.ok(roots.includes(path.resolve('/other/claude/projects')));
+  assert.ok(roots.includes(path.resolve('/direct/projects')), 'a projects folder is used as is');
+  assert.equal(roots.length, 5);
+});
+
+test('log roots drop duplicates across variables', () => {
+  const roots = logRoots({ CLAUDE_CONFIG_DIR: '/home/me/.claude' }, '/home/me', ['~/.claude']);
+  assert.equal(roots.length, 2);
+});
+
+test('log roots include Claude folders saved in Settings', () => {
+  const roots = logRoots({}, '/home/me', ['~/.claude-work', '/x/claude', ' ']);
+  assert.ok(roots.includes(path.resolve('/home/me/.claude-work/projects')));
+  assert.ok(roots.includes(path.resolve('/x/claude/projects')));
+  assert.equal(roots.length, 4);
+});
+
+test('finds ~/.claude-<name> account folders that have logs', async () => {
+  const fs = require('fs');
+  const os = require('os');
+  const home = fs.mkdtempSync(path.join(os.tmpdir(), 'tt-accts-'));
+  try {
+    fs.mkdirSync(path.join(home, '.claude-company', 'projects'), { recursive: true });
+    fs.mkdirSync(path.join(home, '.claude.personal', 'projects'), { recursive: true });
+    fs.mkdirSync(path.join(home, '.claude-empty')); // no projects folder
+    fs.mkdirSync(path.join(home, '.claude', 'projects'), { recursive: true }); // default, listed elsewhere
+    fs.mkdirSync(path.join(home, '.claudex', 'projects'), { recursive: true }); // not a Claude account name
+    fs.writeFileSync(path.join(home, '.claude.json'), '{}');
+    const { findClaudeDirs } = require('../lib/parse');
+    assert.deepEqual(await findClaudeDirs(home), [
+      path.join(home, '.claude-company', 'projects'),
+      path.join(home, '.claude.personal', 'projects'),
+    ]);
+    assert.deepEqual(await findClaudeDirs(path.join(home, 'missing')), []);
+  } finally { fs.rmSync(home, { recursive: true, force: true }); }
+});

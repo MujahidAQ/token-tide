@@ -402,6 +402,10 @@ dialog h3 { font-size: 15px; margin: 18px 0 8px; font-weight: 800; }
 .root-list { display: grid; gap: 8px; }
 .root-row { display: flex; gap: 8px; align-items: center; }
 .root-row input { flex: 1; min-width: 0; border: 0; background: var(--page); border-radius: 12px; padding: 9px 12px; box-shadow: inset 0 0 0 1.5px var(--hair); }
+.scanned-list { list-style: none; margin: 0 0 8px; padding: 0; display: grid; gap: 4px; font-size: 13.5px; }
+.scanned-list li { display: flex; gap: 8px; justify-content: space-between; }
+.scanned-list code { overflow-wrap: anywhere; }
+.scanned-list .count { color: var(--muted); white-space: nowrap; }
 .root-row .state { font-size: 12.5px; color: var(--muted); white-space: nowrap; }
 .row-btns { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
 .row-btns.end { justify-content: flex-end; margin-top: 20px; }

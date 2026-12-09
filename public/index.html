@@ -259,6 +259,13 @@
         <button type="button" class="chip" id="resetRoots">Use default</button>
       </div>
       <p class="hint" id="defaultRootsHint"></p>
+      <h3>Claude folders</h3>
+      <p class="hint">Where Claude Code keeps its logs. <code>~/.claude</code> and any <code>~/.claude-<i>name</i></code> folder (one per extra Claude account) are read automatically. Add any other Claude folder here.</p>
+      <ul id="scannedList" class="scanned-list"></ul>
+      <div id="claudeDirList" class="root-list"></div>
+      <div class="row-btns">
+        <button type="button" class="chip" id="addClaudeDir"><svg class="ico"><use href="#i-folder"/></svg>Add Claude folder</button>
+      </div>
       <div class="row-btns end">
         <button type="button" class="chip" data-close>Cancel</button>
         <button type="submit" class="chip primary" id="saveSettings">Save</button>
@@ -279,7 +286,7 @@
     <div id="pickRecent"></div>
     <div class="pick-list" id="pickList"></div>
     <p class="hint small" id="pickInfo" aria-live="polite"></p>
-    <fieldset class="pick-mode">
+    <fieldset class="pick-mode" id="pickModeSet">
       <legend>This folder…</legend>
       <label><input type="radio" name="pickMode" value="parent"><span>Contains my projects<small>Each folder inside it is a project</small></span></label>
       <label><input type="radio" name="pickMode" value="project"><span>Is one project<small>All work inside it counts as this project</small></span></label>
