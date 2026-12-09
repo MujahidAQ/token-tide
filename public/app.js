@@ -1075,10 +1075,26 @@
       <button type="button" class="icon-btn only" data-remove aria-label="Remove folder"><svg class="ico"><use href="#i-close"/></svg></button></div>`;
   }
   const defaultRootList = () => settingsCache.defaultRoots.map((p) => ({ path: p, mode: 'parent' }));
+  function claudeRow(p = '') {
+    return `<div class="root-row claude-row">
+      <input type="text" value="${esc(p)}" aria-label="Claude folder" placeholder="e.g. ~/.claude-work" spellcheck="false" autocomplete="off">
+      <button type="button" class="chip" data-browse>Browse…</button>
+      <button type="button" class="icon-btn only" data-remove aria-label="Remove folder"><svg class="ico"><use href="#i-close"/></svg></button></div>`;
+  }
+  // Show the Claude folder, not its projects/ log folder.
+  const claudeLabel = (p) => p.replace(/[\\/]projects$/, '');
+  function renderScanned(dirs) {
+    const found = dirs.filter((d) => d.exists);
+    $('#scannedList').innerHTML = found.length
+      ? found.map((d) => `<li><code>${esc(claudeLabel(d.path))}</code><span class="count">${fmt(d.files)} log file${d.files === 1 ? '' : 's'}</span></li>`).join('')
+      : '<li class="hint">No Claude folders found yet.</li>';
+  }
   async function openSettings() {
     try { settingsCache = await api('/api/settings'); } catch (e) { toast('Could not load settings'); return; }
     $('#rootList').innerHTML = (settingsCache.roots || defaultRootList()).map(rootRow).join('');
     $('#defaultRootsHint').textContent = 'Default: ' + settingsCache.defaultRoots.join(', ') + ' (contains projects)';
+    renderScanned(settingsCache.logDirs || []);
+    $('#claudeDirList').innerHTML = (settingsCache.claudeDirs || []).map(claudeRow).join('');
     $('#settingsDialog').showModal();
   }
   const readRoots = () => $$('#rootList .root-row').map((row) => ({ path: $('input', row).value.trim(), mode: $('select', row).value })).filter((r) => r.path);
@@ -1086,23 +1102,32 @@
     await api('/api/settings', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ roots: roots.length ? roots : null }) });
     await refresh();
   }
+  const readClaudeDirs = () => $$('#claudeDirList .root-row').map((row) => $('input', row).value.trim()).filter(Boolean);
   async function saveSettings() {
-    try { await saveRoots(readRoots()); $('#settingsDialog').close(); toast('Settings saved'); }
+    const roots = readRoots();
+    try {
+      await api('/api/settings', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ roots: roots.length ? roots : null, claudeDirs: readClaudeDirs() }) });
+      await refresh();
+      $('#settingsDialog').close(); toast('Settings saved');
+    }
     catch (e) { toast('Could not save: ' + e.message); }
   }
 
   // ---------- Folder picker ----------
   // Browsers can't reveal real folder paths, so the local server lists folders for us.
   let picker = null; // { row: settings row being edited, or null to add one; path: current folder }
-  async function openPicker(row) {
-    picker = { row, path: null };
+  // kind 'claude': choosing a Claude folder (hidden folders shown, no project mode).
+  async function openPicker(row, kind = 'root') {
+    picker = { row, path: null, kind };
+    $('#pickModeSet').hidden = kind === 'claude';
+    $('#pickTitle').textContent = kind === 'claude' ? 'Choose a Claude folder' : 'Choose a folder';
     const dlg = $('#pickerDialog');
     if (!dlg.open) dlg.showModal();
     await browseTo(row ? $('input', row).value.trim() : '', true);
   }
   async function browseTo(p, fallbackHome = false) {
     let res;
-    try { res = await api('/api/browse', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ path: p }) }); }
+    try { res = await api('/api/browse', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ path: p, showHidden: picker.kind === 'claude' }) }); }
     catch (e) {
       if (fallbackHome && p) return browseTo('');
       // Clear the previous listing so it can't be mistaken for the folder typed in.
@@ -1128,6 +1153,13 @@
   }
   function choosePicked() {
     if (!picker || !picker.path) return;
+    if (picker.kind === 'claude') {
+      let row = picker.row;
+      if (!row || !row.isConnected) { $('#claudeDirList').insertAdjacentHTML('beforeend', claudeRow()); row = $('#claudeDirList .root-row:last-child'); }
+      $('input', row).value = picker.path;
+      $('#pickerDialog').close();
+      return;
+    }
     const mode = ($('#pickerDialog input[name="pickMode"]:checked') || { value: 'parent' }).value;
     let row = picker.row;
     if (!row || !row.isConnected) { $('#rootList').insertAdjacentHTML('beforeend', rootRow()); row = $('#rootList .root-row:last-child'); }
@@ -1217,8 +1249,10 @@
       const close = e.target.closest('[data-close]'); if (close) { close.closest('dialog').close(); return; }
       if (e.target.closest('[data-remove]')) { e.target.closest('.root-row').remove(); return; }
       if (e.target.closest('#addRoot')) { openPicker(null); return; }
+      if (e.target.closest('#addClaudeDir')) { openPicker(null, 'claude'); return; }
       if (e.target.closest('#resetRoots')) { $('#rootList').innerHTML = defaultRootList().map(rootRow).join(''); return; }
-      const browseBtn = e.target.closest('[data-browse]'); if (browseBtn) { openPicker(browseBtn.closest('.root-row')); return; }
+      const browseBtn = e.target.closest('[data-browse]');
+      if (browseBtn) { const row = browseBtn.closest('.root-row'); openPicker(row, row.classList.contains('claude-row') ? 'claude' : 'root'); return; }
       const go = e.target.closest('[data-go]'); if (go) { browseTo(go.dataset.go); return; }
       if (e.target.closest('#pickChoose')) { choosePicked(); return; }
       if (e.target.closest('[data-keep-default]')) {

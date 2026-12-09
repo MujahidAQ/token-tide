@@ -114,9 +114,11 @@ async function recentFolders(limit = 8) {
 }
 
 async function settingsView() {
-  if (DEMO) return { roots: [{ path: DEMO_ROOT, mode: 'parent' }], cloudSessions: {}, defaultRoots: ['/Users/demo/Documents'], dataDir: '(demo)' };
+  if (DEMO) return { roots: [{ path: DEMO_ROOT, mode: 'parent' }], claudeDirs: [], logDirs: [], cloudSessions: {}, defaultRoots: ['/Users/demo/Documents'], dataDir: '(demo)' };
   const s = await store.loadSettings();
-  return { ...s, defaultRoots: defaultRoots(), dataDir: store.dir };
+  // Every log folder the last scan read, with its file count.
+  const logDirs = (scanner.payload || (await scanner.scan())).scan.pathsChecked || [];
+  return { ...s, logDirs, defaultRoots: defaultRoots(), dataDir: store.dir };
 }
 
 async function handle(req, res) {
@@ -149,13 +151,17 @@ async function handle(req, res) {
     if (req.method === 'POST' && p === '/api/settings') {
       const body = await readJsonBody(req);
       const cur = await store.loadSettings();
-      await store.saveSettings({ ...cur, roots: Array.isArray(body.roots) ? body.roots : null });
+      const next = { ...cur };
+      // Each setting changes only when the body names it.
+      if ('roots' in body) next.roots = Array.isArray(body.roots) ? body.roots : null;
+      if ('claudeDirs' in body) next.claudeDirs = Array.isArray(body.claudeDirs) ? body.claudeDirs : [];
+      await store.saveSettings(next);
       await scanner.scan();
       return send(res, 200, await settingsView());
     }
     if (req.method === 'POST' && p === '/api/browse') {
       const body = await readJsonBody(req);
-      const result = await browse(typeof body.path === 'string' ? body.path : '');
+      const result = await browse(typeof body.path === 'string' ? body.path : '', { showHidden: body.showHidden === true });
       return send(res, 200, { ...result, recent: await recentFolders() });
     }
     if (req.method === 'POST' && p === '/api/session') {
@@ -216,7 +222,7 @@ async function main() {
       if (!DEMO) console.log(`Scanned ${p.scan.files} log files in ${Date.now() - t} ms (${p.scan.failedFiles} unreadable).`);
       if (!DEMO && !p.scan.files) {
         console.log(`No Claude Code logs found. Looked in:\n  ${scanner.logDirs.join('\n  ')}`);
-        console.log('If your logs are elsewhere (for example inside WSL), set CLAUDE_CONFIG_DIR. See the README.');
+        console.log('If your logs are elsewhere (for example inside WSL), add it under Settings → Claude folders. See the README.');
       }
     } catch (err) { console.error('First scan failed:', err.message); }
     if (!process.argv.includes('--no-open') && !process.env.TOKEN_TIDE_NO_OPEN) openBrowser(url);

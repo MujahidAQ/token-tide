@@ -75,6 +75,23 @@ test('server: reads logs from the home folder, browses folders, saves settings',
     const after = (await srv.api('/api/data')).json;
     assert.deepEqual(after.projects.map((p) => p.name), ['shop app']);
     assert.ok(fs.existsSync(path.join(home, '.token-tide', 'settings.json')));
+
+    // A second Claude account in a folder Token Tide doesn't find on its own.
+    const other = path.join(home, 'work-claude');
+    fs.mkdirSync(path.join(other, 'projects', 'p'), { recursive: true });
+    fs.writeFileSync(path.join(other, 'projects', 'p', 's2.jsonl'), JSON.stringify({
+      type: 'assistant', sessionId: 's2', cwd: proj, timestamp: new Date().toISOString(), requestId: 'r2', uuid: 'u2',
+      message: { id: 'm2', model: 'claude-sonnet-5-5', usage },
+    }) + '\n');
+    const withDir = await srv.api('/api/settings', { claudeDirs: [other] });
+    assert.deepEqual(withDir.json.claudeDirs, [other]);
+    assert.deepEqual(withDir.json.roots, [{ path: proj, mode: 'project' }], 'roots kept when not sent');
+    assert.ok(withDir.json.logDirs.some((d) => d.path === path.join(other, 'projects') && d.files === 1), JSON.stringify(withDir.json.logDirs));
+    assert.equal((await srv.api('/api/data')).json.rows.length, 2);
+    // Hidden folders show in the picker only when asked for.
+    const hidden = await srv.api('/api/browse', { path: home, showHidden: true });
+    assert.ok(hidden.json.folders.some((f) => f.name === '.claude'));
+    assert.ok(!(await srv.api('/api/browse', { path: home })).json.folders.some((f) => f.name === '.claude'));
   } finally {
     await srv.stop();
     fs.rmSync(home, { recursive: true, force: true });

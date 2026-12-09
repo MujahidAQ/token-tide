@@ -158,3 +158,27 @@ test('settings and history are written atomically (no temp files left)', async (
     assert.deepEqual((await env.store.loadSettings()).cloudSessions, { x: true });
   } finally { env.cleanup(); }
 });
+
+test('scan: reads ~/.claude-<name> accounts and Claude folders from Settings', async () => {
+  const env = setup();
+  try {
+    await env.store.init();
+    const home = path.join(env.base, 'home');
+    const company = path.join(home, '.claude-company', 'projects', 'p');
+    const saved = path.join(env.base, 'elsewhere', 'claude', 'projects', 'p');
+    fs.mkdirSync(company, { recursive: true });
+    fs.mkdirSync(saved, { recursive: true });
+    fs.writeFileSync(path.join(company, 'c1.jsonl'), line({ sid: 'c1', cwd: '/tmp/x', ts: at(9), id: 'mc', req: 'rc', o: 7 }));
+    fs.writeFileSync(path.join(saved, 'e1.jsonl'), line({ sid: 'e1', cwd: '/tmp/x', ts: at(9), id: 'me', req: 're', o: 11 }));
+    await env.store.saveSettings({ ...(await env.store.loadSettings()), claudeDirs: [path.join(env.base, 'elsewhere', 'claude')] });
+
+    const sc = new Scanner({ store: env.store, home, env: {} });
+    const p = await sc.scan();
+    assert.equal(totals(p), 7 + 11);
+    const checked = Object.fromEntries(p.scan.pathsChecked.map((d) => [d.path, d.files]));
+    assert.equal(checked[path.join(home, '.claude-company', 'projects')], 1);
+    assert.equal(checked[path.join(env.base, 'elsewhere', 'claude', 'projects')], 1);
+    assert.equal(checked[path.join(home, '.claude', 'projects')], 0, 'default folder is still checked');
+    assert.deepEqual(p.claudeDirs, [path.join(env.base, 'elsewhere', 'claude')]);
+  } finally { env.cleanup(); }
+});

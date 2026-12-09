@@ -73,7 +73,7 @@ Demo mode never reads your logs or writes to `~/.token-tide`. Use it for screens
 | `TOKEN_TIDE_HOME` | `~/.token-tide` | Folder for settings, history and uploaded cloud logs. |
 | `TOKEN_TIDE_NO_OPEN=1` or `--no-open` | off | Start without opening a browser. |
 | `TOKEN_TIDE_DEMO=1` or `--demo` | off | Demo mode (made-up data). |
-| `CLAUDE_CONFIG_DIR` | unset | Extra Claude Code config folder(s) to read logs from; separate several with `:` (`;` on Windows). |
+| `CLAUDE_CONFIG_DIR` | unset | Extra Claude Code config folder(s) to read logs from; separate several with `:` (`;` on Windows). Usually not needed: use **Settings → Claude folders** instead. |
 
 On Windows (PowerShell), set a variable like this: `$env:TOKEN_TIDE_PORT=5050; npm start`.
 
@@ -83,7 +83,10 @@ Token Tide reads every `*.jsonl` file (including nested `subagents/` folders) un
 
 - `~/.claude/projects`
 - `~/.config/claude/projects`
-- `$CLAUDE_CONFIG_DIR/projects`, if that variable is set
+- `~/.claude-<name>/projects` for every such folder in your home folder (found on each scan)
+- `<folder>/projects` for each folder under **Settings → Claude folders**, and in `$CLAUDE_CONFIG_DIR` if that variable is set (a folder already named `projects` is used as is)
+
+**More than one Claude account?** Each account keeps its logs in its own config folder. Folders in your home folder named `.claude-<name>` (for example `~/.claude-company`) are picked up automatically, with no setup. For a Claude folder anywhere else, open **Settings**, click **Add Claude folder** and choose it. Settings lists every Claude folder being read, with its number of log files.
 
 On Windows, `~` is `%USERPROFILE%`.
 
